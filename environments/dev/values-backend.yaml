@@ -1,0 +1,53 @@
+# Development environment configuration for backend
+
+replicaCount: 1
+
+image:
+  repository: financial-advisor-agent
+  tag: "dev"
+  pullPolicy: Always
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 256Mi
+
+config:
+  logLevel: "DEBUG"
+  corsOrigins: "http://localhost:5173,http://localhost:3000"
+
+secrets:
+  openaiApiKey: "sk-dev-key-placeholder"
+
+postgresql:
+  enabled: true
+  auth:
+    password: "devpassword123"
+  primary:
+    persistence:
+      enabled: false  # Disable persistence for dev
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: 250m
+        memory: 256Mi
+
+redis:
+  enabled: true
+  auth:
+    password: "devredispassword"
+  master:
+    persistence:
+      enabled: false  # Disable persistence for dev
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        cpu: 100m
+        memory: 128Mi

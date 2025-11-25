@@ -1,0 +1,44 @@
+# Production environment configuration for frontend
+
+replicaCount: 3
+
+image:
+  repository: your-registry.io/financial-advisor-agent-ui
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 200m
+    memory: 256Mi
+
+config:
+  # In production, use internal service DNS
+  apiUrl: "https://api.financial-advisor.example.com"
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  hosts:
+    - host: financial-advisor.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: financial-advisor-ui-tls
+      hosts:
+        - financial-advisor.example.com

@@ -1,0 +1,15 @@
+# Umbrella chart for Financial Advisor Agent
+# Deploy both backend and frontend together
+
+# Backend configuration
+backend:
+  enabled: true
+
+# Frontend configuration
+frontend:
+  enabled: true
+
+# Global configuration that applies to both charts
+global:
+  imageRegistry: ""
+  imagePullSecrets: []

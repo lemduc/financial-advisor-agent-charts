@@ -1,0 +1,16 @@
+apiVersion: v2
+name: financial-advisor-frontend
+description: A Helm chart for Financial Advisor Agent Frontend UI
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+
+maintainers:
+  - name: Financial Advisor Team
+
+keywords:
+  - financial
+  - advisor
+  - react
+  - vite
+  - ui

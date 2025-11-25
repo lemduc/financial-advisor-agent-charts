@@ -1,0 +1,30 @@
+# Helm
+*.tgz
+charts/*/charts/
+*.lock
+
+# Secrets and sensitive files
+secrets.yaml
+*-secrets.yaml
+*.secret
+
+# Environment-specific overrides (if containing secrets)
+custom-values.yaml
+
+# Temporary files
+*.tmp
+*.swp
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# Kubernetes
+kubeconfig
+*.kubeconfig

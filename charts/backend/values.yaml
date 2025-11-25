@@ -1,0 +1,154 @@
+replicaCount: 1
+
+image:
+  repository: financial-advisor-agent
+  pullPolicy: IfNotPresent
+  tag: "dev"
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: false
+
+service:
+  type: ClusterIP
+  port: 8000
+  targetPort: 8000
+
+ingress:
+  enabled: false
+  className: "nginx"
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+  hosts:
+    - host: api.financial-advisor.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: financial-advisor-api-tls
+      hosts:
+        - api.financial-advisor.example.com
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 250m
+    memory: 256Mi
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8000
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 8000
+  initialDelaySeconds: 10
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80
+  targetMemoryUtilizationPercentage: 80
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+# Application configuration
+config:
+  logLevel: "INFO"
+  corsOrigins: "http://localhost:5173,https://financial-advisor.example.com"
+  sessionTimeout: 3600
+
+# Secrets (should be provided via external secrets or sealed secrets in production)
+secrets:
+  # Database connection
+  databaseUrl: "postgresql://user:password@financial-advisor-backend-postgresql:5432/financial_advisor"
+
+  # Redis connection
+  redisUrl: "redis://:password@financial-advisor-backend-redis-master:6379/0"
+
+  # OpenAI API key
+  openaiApiKey: "sk-placeholder-key"
+
+  # Market data provider keys (to be implemented in future phases)
+  # alphaVantageApiKey: ""
+  # polygonApiKey: ""
+  # finnhubApiKey: ""
+
+  # Notification service credentials (future phases)
+  # sendgridApiKey: ""
+  # twilioAccountSid: ""
+  # twilioAuthToken: ""
+
+# PostgreSQL dependency configuration
+postgresql:
+  enabled: true
+  auth:
+    username: financial_advisor
+    password: changeme123
+    database: financial_advisor
+  primary:
+    persistence:
+      enabled: true
+      size: 10Gi
+    resources:
+      requests:
+        cpu: 250m
+        memory: 256Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+
+# Redis dependency configuration
+redis:
+  enabled: true
+  auth:
+    enabled: true
+    password: changeme123
+  master:
+    persistence:
+      enabled: true
+      size: 5Gi
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: 200m
+        memory: 256Mi
+  replica:
+    replicaCount: 1

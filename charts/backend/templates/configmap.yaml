@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "financial-advisor-backend.fullname" . }}
+  labels:
+    {{- include "financial-advisor-backend.labels" . | nindent 4 }}
+data:
+  log-level: {{ .Values.config.logLevel | quote }}
+  cors-origins: {{ .Values.config.corsOrigins | quote }}
+  session-timeout: {{ .Values.config.sessionTimeout | quote }}

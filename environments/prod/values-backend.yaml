@@ -1,0 +1,86 @@
+# Production environment configuration for backend
+
+replicaCount: 3
+
+image:
+  repository: your-registry.io/financial-advisor-agent
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+resources:
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+  requests:
+    cpu: 500m
+    memory: 512Mi
+
+config:
+  logLevel: "INFO"
+  corsOrigins: "https://financial-advisor.example.com"
+
+# In production, use External Secrets Operator or similar
+# These are placeholders - DO NOT commit real secrets
+secrets:
+  # Override with actual values via --set or external secrets
+  openaiApiKey: "CHANGE_ME"
+
+postgresql:
+  enabled: true
+  auth:
+    password: "CHANGE_ME"
+  primary:
+    persistence:
+      enabled: true
+      size: 50Gi
+      storageClass: "standard"
+    resources:
+      requests:
+        cpu: 500m
+        memory: 1Gi
+      limits:
+        cpu: 1000m
+        memory: 2Gi
+
+redis:
+  enabled: true
+  auth:
+    password: "CHANGE_ME"
+  master:
+    persistence:
+      enabled: true
+      size: 10Gi
+      storageClass: "standard"
+    resources:
+      requests:
+        cpu: 200m
+        memory: 256Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+  replica:
+    replicaCount: 2
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  hosts:
+    - host: api.financial-advisor.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: financial-advisor-api-tls
+      hosts:
+        - api.financial-advisor.example.com

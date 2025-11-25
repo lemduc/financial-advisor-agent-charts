@@ -1,0 +1,23 @@
+# Development environment configuration for frontend
+
+replicaCount: 1
+
+image:
+  repository: financial-advisor-agent-ui
+  tag: "dev"
+  pullPolicy: Always
+
+resources:
+  limits:
+    cpu: 200m
+    memory: 256Mi
+  requests:
+    cpu: 50m
+    memory: 128Mi
+
+config:
+  # Points to backend service in same namespace
+  apiUrl: "http://financial-advisor-backend:8000"
+
+ingress:
+  enabled: false  # Use port-forward for local dev
